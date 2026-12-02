@@ -2,7 +2,7 @@
   "name": "t3rry-study",
   "private": true,
   "type": "module",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "scripts": {
     "predev": "node scripts/prepare-slides.mjs",
     "dev": "astro dev",

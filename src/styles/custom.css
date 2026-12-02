@@ -195,3 +195,16 @@ site-search [data-close-modal] { min-width: 44px; justify-content: center; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Shared breadcrumb "t3rryahn / study" and unified footer across T3rry services */
+.site-title.crumb { font-family: var(--sl-font-mono, ui-monospace, monospace); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.crumb a { color: inherit; text-decoration: none; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+.crumb a:hover, .crumb a:focus-visible { text-decoration-line: underline; }
+.crumb .crumb-sep { margin: 0 .35em; color: var(--sl-color-gray-3); font-weight: 400; }
+.crumb .crumb-svc { color: var(--sl-color-gray-2); font-weight: 400; }
+.crumb .crumb-svc:hover, .crumb .crumb-svc:focus-visible { color: var(--sl-color-white); }
+.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--sl-color-hairline); font-size: .8125rem; color: var(--sl-color-gray-3); }
+.site-footer .footer-sign { font-family: var(--sl-font-mono, ui-monospace, monospace); letter-spacing: .08em; }
+.site-footer .footer-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 32px; color: var(--sl-color-gray-3); text-decoration: none; text-underline-offset: .22em; }
+.site-footer a:hover, .site-footer a:focus-visible { color: var(--sl-color-white); text-decoration: underline; }

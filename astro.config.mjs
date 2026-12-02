@@ -18,7 +18,6 @@ export default defineConfig({
       {
         label: '홈서버 연결',
         items: [
-          { label: "← T3rry's Lab 허브", link: 'https://t3rryahn.duckdns.org/' },
           { label: 'T3rry Blog', link: 'https://blog.t3rryahn.duckdns.org/' },
           { label: 'Study 개선 이력', link: 'https://t3rryahn.duckdns.org/releases/study/' },
         ],
@@ -26,6 +25,7 @@ export default defineConfig({
     ],
     components: {
       Head: './src/components/Head.astro',
+      SiteTitle: './src/components/SiteTitle.astro',
       Pagination: './src/components/FooterNavigation.astro',
     },
     customCss: ['./src/styles/custom.css'],

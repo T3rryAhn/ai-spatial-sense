@@ -1,0 +1,7 @@
+---
+/* "t3rryahn / study": t3rryahn → hub, study → wiki home. Each part underlines on hover. */
+const { siteTitleHref } = Astro.locals.starlightRoute;
+---
+<nav class="site-title crumb sl-flex" aria-label="사이트 위치">
+  <a class="crumb-root" href="https://t3rryahn.duckdns.org/" translate="no">t3rryahn</a><span class="crumb-sep" aria-hidden="true">/</span><a class="crumb-svc" href={siteTitleHref} translate="no">study</a>
+</nav>
