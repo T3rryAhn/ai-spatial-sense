@@ -15,7 +15,14 @@ export default defineConfig({
         ...(slug === 'ai' ? [{ label: '▶ AI 슬라이드 바로 시작', link: '/ai/spatial-sense/' }] : []),
         { autogenerate: { directory: slug } },
       ] })),
-      { label: 'Study 개선 이력', link: 'https://t3rryahn.duckdns.org/releases/study/' },
+      {
+        label: '홈서버 연결',
+        items: [
+          { label: "← T3rry's Lab 허브", link: 'https://t3rryahn.duckdns.org/' },
+          { label: 'T3rry Blog', link: 'https://blog.t3rryahn.duckdns.org/' },
+          { label: 'Study 개선 이력', link: 'https://t3rryahn.duckdns.org/releases/study/' },
+        ],
+      },
     ],
     components: {
       Head: './src/components/Head.astro',
