@@ -19,7 +19,7 @@ const origin = `http://127.0.0.1:${process.env.STUDY_CHECK_PORT || 4321}`;
     await page.screenshot({ path: `.artifacts/screenshots/wiki-${route.replaceAll('/', '-')}.png`, fullPage: true });
   }
   const links = page.locator('main a[href^="/ai/spatial-sense/#"]');
-  assert.equal(await links.count(), 51); // 장면 목차 49 + 바로 시작 카드 2
+  assert.equal(await links.count(), require('../src/generated/slides.json').scenes.length - 1 + 2); // 장면 목차(1번 시작 화면 제외) + 바로 시작 카드 2
   await links.filter({ hasText: '10.' }).first().click();
   assert.equal(new URL(page.url()).hash, '#10');
   await page.locator('#open-scenes').click();
