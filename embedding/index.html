@@ -345,6 +345,38 @@ svg text{font-family:var(--sans)}
 .sliders .mono{text-align:right}
 .nflow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
 .nflow span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--bg)}
+/* 2편: ax+b를 쌓은 행렬 */
+.m2{display:grid;gap:14px;justify-items:center;width:min(100%,600px)}
+.m2 .mm{font-size:clamp(15px,1.7vw,20px);flex-wrap:wrap;justify-content:center;gap:10px}
+.mcol{display:grid;gap:6px;justify-items:center}
+.mlab{font-family:var(--sans);font-size:12px;color:var(--muted)}
+.m2 .mr{grid-template-columns:repeat(2,3.4em);animation:hl2 3.2s infinite;animation-delay:calc(var(--k)*1.6s)}
+.m2 .mbr.res span{animation:hl2 3.2s infinite;animation-delay:calc(var(--k)*1.6s)}
+.m2 .mf div{animation:hl2t 3.2s infinite;animation-delay:calc(var(--k)*1.6s)}
+@keyframes hl2{0%,48%{background:var(--hl)}50%,100%{background:transparent}}
+@keyframes hl2t{0%,48%{color:var(--ink)}50%,100%{color:var(--muted)}}
+/* 2편: 768차원 뉴런 */
+.dimw{display:grid;gap:14px;justify-items:center;width:100%}
+.dimw .v3{align-items:center}
+.dimw .op{font-family:var(--mono);font-size:24px;color:var(--muted)}
+.dsum{font-size:16px;text-align:center;line-height:1.6;opacity:0;animation:fadeUp .5s forwards 1.4s}
+/* 2편: 겹겹이 쌓인 층 (카메라 이동) */
+.cam{width:min(100%,520px);height:min(56vh,400px);perspective:1100px;display:grid;place-items:center}
+.stk{position:relative;width:min(52vw,210px);aspect-ratio:1;transform-style:preserve-3d;animation:cam 3s cubic-bezier(.6,0,.2,1) .4s both}
+@keyframes cam{from{transform:rotateX(0deg) rotateZ(0deg) scale(1.15)}to{transform:rotateX(60deg) rotateZ(-38deg) scale(.95)}}
+.wrap2{display:grid;gap:16px;justify-items:center;width:100%}
+.ly{position:absolute;inset:0;border:1.5px solid var(--obj);border-radius:12px;background:color-mix(in srgb,var(--paper) 62%,transparent);transform:translateZ(calc(var(--k)*44px - 110px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:14px 10px 10px;font-family:var(--mono);font-size:10px;color:var(--muted);place-items:center}
+.ly b{position:absolute;left:10px;top:-18px;font-family:var(--sans);font-size:11px;color:var(--obj)}
+.tok{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--query);box-shadow:0 0 14px var(--query);opacity:0;animation:thru 2.6s linear 3.4s infinite}
+@keyframes thru{0%{transform:translateZ(-150px);opacity:0}8%{opacity:1}90%{opacity:1;background:var(--fam)}100%{transform:translateZ(150px);opacity:0;background:var(--fam)}}
+/* 2편: 전부 f(x) 하나 */
+.fx{display:flex;align-items:center;gap:clamp(8px,2vw,18px);flex-wrap:wrap;justify-content:center}
+.fbox{position:relative;width:200px;height:170px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);display:grid;place-items:center;align-content:center;gap:6px;opacity:0;animation:fadeUp .5s forwards .7s}
+.fbox .mini{position:absolute;inset:16px 34px;display:grid;grid-template-rows:repeat(6,1fr);gap:6px;animation:shrink 1.4s cubic-bezier(.5,0,.2,1) 1.3s forwards}
+.fbox .mini i{display:block;border:1.5px solid var(--obj);border-radius:6px;background:color-mix(in srgb,var(--obj) 10%,var(--paper))}
+.fbox .fname{position:relative;font-family:var(--mono);font-size:46px;font-weight:600;opacity:0;animation:fadeUp .6s forwards 2.3s}
+.fbox .fcap{position:relative;font-size:12px;color:var(--muted);opacity:0;animation:fadeUp .6s forwards 2.6s}
+@keyframes shrink{to{transform:scale(.4);opacity:.1}}
 @media (max-width:860px){
   .top{gap:12px;padding-top:12px}
   .brand{display:none}
@@ -368,6 +400,10 @@ svg text{font-family:var(--sans)}
 @media (prefers-reduced-motion:reduce){
   .w,.late,.card,.cbox,.carr,.pl,.flow,.recap li,.note,.layer,.rnode,.ex,.rl,.node,.qmsg,.toc,.claplog li,.tr,.explain,.nx .cd{animation:none!important;opacity:1;transform:none}
   .nx .cd .bar i{animation:none!important;width:var(--w)}
+  .m2 .mr,.m2 .mbr.res span,.m2 .mf div,.tok{animation:none!important}
+  .stk{animation:none!important;transform:rotateX(60deg) rotateZ(-38deg) scale(.95)}
+  .dsum,.fbox,.fbox .fname,.fbox .fcap{animation:none!important;opacity:1}
+  .fbox .mini{animation:none!important;opacity:.1;transform:scale(.4)}
   .darr,.rline{animation:none!important;stroke-dashoffset:0}
   .slots .blk,.token,.mr,.mbr.res span,.mf div{animation:none!important}
   .vg i,.v3 .vwrap,.dust span{animation:none!important}
@@ -509,8 +545,8 @@ const D = {
   q3: { label: '질문', g: 'query', tgt: polar(-55, 0.62), lab: [13, 5, 'start'] },
 };
 const DOCS = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'];
-const QTEXT = { q1: '전송이 자꾸 시간 초과로 끊겨요', q2: 'E-4012 오류가 떠요', q3: '오늘 점심 뭐 나와요?' };
-const EXTRA = { baby: { label: '아기', g: 'fam', tgt: polar(68, 0.74) }, guess: { label: '내 답', g: 'query', lab: [-14, 5, 'end'] } };
+const QTEXT = { q1: '전송이 자꾸 시간 초과로 끊겨요', q2: 'E-4012 오류가 떠요', q3: '오늘 점심 뭐 나와요?', qb: '아기는 가족일까, 사물일까?', qs: '할머니가 시장에 ___' };
+const EXTRA = { baby: { label: '아기', g: 'fam', tgt: [0.28, 0.69] }, guess: { label: '내 답', g: 'query', lab: [-14, 5, 'end'] } };
 /* 신경망 장면: 직선 하나로 못 가르는 점들 (초록 = 양쪽 끝, 보라 = 가운데) */
 const NN = (() => { const r = rng(5), xa = [-0.95, -0.85, -0.72, -0.6, 0.6, 0.72, 0.85, 0.95], xb = [-0.26, -0.18, -0.1, -0.03, 0.04, 0.12, 0.2, 0.27];
   return [...xa.map(x => ({ x, y: (r() - 0.5) * 1.6, g: 'fam' })), ...xb.map(x => ({ x, y: (r() - 0.5) * 1.6, g: 'obj' }))]; })();
@@ -519,7 +555,9 @@ const ENT = {
   me: { label: '나', emoji: '🧍' }, lion: { label: '사자', emoji: '🦁' }, deer: { label: '사슴', emoji: '🦌' }, babyE: { label: '우리 = 아기', emoji: '👶' },
   ...W, ...D, ...EXTRA,
   ...Object.fromEntries(NN.map((p, i) => ['n' + i, { label: ({ 0: '할머니', 6: '삼촌', 9: '인형', 13: '공' })[i] || '', g: p.g }])),
-  robot: { label: '로봇', g: 'obj', tgt: polar(-80, 0.7) },
+  ansF: { label: '가족 (답)', g: 'fam', tgt: polar(-36, 1.0) }, ansO: { label: '사물 (답)', g: 'obj', tgt: polar(140, 1.0) },
+  arr: { label: '도착 좌표', g: 'query', tgt: polar(30, 0.62) },
+  ...Object.fromEntries([['nGo', '가서', 22], ['nWent', '갔다', 44], ['nApple', '사과를', 98], ['nSchool', '학교', 165], ['nCar', '자동차', -80], ['nDog', '강아지', -35]].map(([id, label, deg]) => [id, { label, g: 'doc', tgt: polar(deg, 0.9) }])),
   grandma: { label: '할머니', g: 'fam', tgt: [0.3, 0.68], z: 0.85 }, doll: { label: '인형', g: 'obj', tgt: [0.6, 0.2], z: 0.55 },
   ball: { label: '공', g: 'obj', tgt: [0.92, -0.42], z: -0.35 }, bus: { label: '버스', g: 'obj', tgt: [0.15, -0.9], z: -0.6 },
   bike: { label: '자전거', g: 'obj', tgt: [0.5, -0.88], z: 0.15 }, dog: { label: '강아지', g: 'doc', tgt: [-0.6, 0.35], z: 0.6 },
@@ -528,7 +566,7 @@ const ENT = {
 
 /* ---------- 상태 ---------- */
 let learnT = 0, objT = 0, base = 'fam', hybrid = true;
-let over = {}, yaw = 0, pitch = 0.35, spin = true, ragQ = 'q1', guess = null, nnStep = 0, nxK = 0, inK = 0, topK = 3, nA = 0.25, nB = 0, dA = 0.25, dB = 0;
+let over = {}, yaw = 0, pitch = 0.35, spin = true, ragQ = 'q1', guess = null, nnStep = 0, nxK = 0, mtT = 0, topK = 3, nA = 0.25, nB = 0, dA = 0.25, dB = 0;
 const vm = { p: 7, bits: 16, gpu: 24 };
 const at = (id, d) => over[id] || d;   // 사용자가 끌어다 놓은 위치가 있으면 그걸 씀
 const clampR = (p, m = 1.1) => { const r = Math.hypot(...p); return r > m ? [p[0] * m / r, p[1] * m / r] : p; };
@@ -579,10 +617,10 @@ const topIds = (q, k, n = 3) => docRank(q, k).slice(0, n).map(r => r.id);
 
 /* ---------- 장면 목록: 한 장면에 한 생각 ---------- */
 const CH = [{ t: '목차', p: 0 }, { t: '시작', p: 1 }, { t: '거리', p: 1 }, { t: '관계', p: 1 }, { t: '학습', p: 1 }, { t: '유사도', p: 1 }, { t: '차원', p: 1 }, { t: '검색', p: 1 }, { t: '마무리', p: 1 },
-  { t: '시작', p: 2 }, { t: '다음 단어', p: 2 }, { t: '뉴런', p: 2 }, { t: '학습', p: 2 }, { t: '층', p: 2 }, { t: 'GPU', p: 2 }, { t: '마무리', p: 2 }];
-const PARTS = { 1: ['1편', '말은 어떻게 숫자가 될까', '임베딩 · 유사도 · RAG', '약 10분'], 2: ['2편', 'LLM은 어떻게 답을 쓸까', '다음 단어 · 뉴런 · 학습 · 추론 · GPU', '약 10분'] };
+  { t: '시작', p: 2 }, { t: '추론', p: 2 }, { t: '뉴런', p: 2 }, { t: '층', p: 2 }, { t: '다음 단어', p: 2 }, { t: '학습', p: 2 }, { t: 'GPU', p: 2 }, { t: '마무리', p: 2 }];
+const PARTS = { 1: ['1편', '말은 어떻게 숫자가 될까', '임베딩 · 유사도 · RAG', '약 10분'], 2: ['2편', 'AI는 어떻게 답을 낼까', '추론 · 뉴런 · 층 · 학습 · GPU', '약 12분'] };
 const DEF1 = '지능이란, 상대적인 *위치* 감각입니다.';
-const DEF2 = 'LLM은 다음 *단어* 하나를 고르는 기계입니다.';
+const DEF2 = '추론이란, 좌표를 *옮기는* 계산입니다.';
 const tocCard = p => { const [no, title, sub, time] = PARTS[p];
   return `<div class="toc" style="--k:${p - 1}"><div class="tk">${no} · ${time}</div><h3>${title}</h3><div class="ts">${sub}</div>
     <div class="tch">${CH.map((c, i) => [c, i]).filter(([c]) => c.p === p && c.t !== '시작' && c.t !== '마무리').map(([c, i], n) => `<button data-jump="${i}"><span class="mono">${String(n + 1).padStart(2, '0')}</span> ${c.t}</button>`).join('')}</div>
@@ -745,93 +783,109 @@ const BEATS = [
       <li style="--k:0"><b>임베딩</b> 말의 뜻을 공간 속 위치(숫자)로 바꾸는 것</li>
       <li style="--k:1"><b>유사도</b> 두 점이 원점에서 얼마나 같은 방향을 보는가</li>
       <li style="--k:2"><b>RAG</b> 질문과 가까운 문서를 찾아, LLM에게 함께 건네는 것</li></ol>
-      <button class="cta" data-go style="margin:18px 0 0">2편: LLM은 어떻게 답을 쓸까 →</button><button class="btn" data-jump="0" style="margin-top:18px">목차</button>` },
+      <button class="cta" data-go style="margin:18px 0 0">2편: AI는 어떻게 답을 낼까 →</button><button class="btn" data-jump="0" style="margin-top:18px">목차</button>` },
 
   // 2편 시작: 정의로 열고
-  { ch: 9, solo: true, kicker: '2편 · LLM은 어떻게 답을 쓸까', head: DEF2, sub: '1편에서 말은 공간 속 위치(숫자)가 됐습니다. 2편에서는 ChatGPT 같은 LLM이 그 숫자로 어떻게 답을 써 내려가는지 따라갑니다.',
+  { ch: 9, solo: true, kicker: '2편 · AI는 어떻게 답을 낼까', head: DEF2, sub: '1편에서 말은 공간 속 좌표(숫자)가 됐습니다. 2편에서는 AI가 그 좌표로 어떻게 답을 내는지, 작은 숫자로 직접 계산하며 따라갑니다.',
     act: () => `<button class="cta pulse" data-go>시작하기 →</button>` },
 
-  // 다음 단어
-  { ch: 10, head: '“할머니가 시장에 ___” 다음엔 무슨 *단어*가 올까요?', sub: 'LLM은 자기가 아는 단어 전부(약 10만 개)에 점수를 매깁니다. 그리고 점수가 가장 높은 단어를 고릅니다.', map: false,
-    panel: () => nextPanel(0, true) },
-  { ch: 10, head: '하나 고르고, 붙이고, 또 *고릅니다*.', sub: '고른 단어를 문장 뒤에 붙이면 새 빈칸이 생깁니다. 이걸 반복하면 문장이 되고, 답이 됩니다. 버튼을 눌러 한 단어씩 골라보세요.', map: false,
-    enter() { nxK = 0; }, gate: () => nxK >= NEXT.length, panel: () => nextPanel(nxK),
-    act: () => nxK < NEXT.length
-      ? `<button class="cta pulse" data-nx>다음 단어 고르기 ▶</button><span class="cnt">${nxK} / ${NEXT.length}</span>`
-      : `<button class="btn" data-nxreset>↺ 처음부터</button><div class="explain">ChatGPT의 답이 한 글자씩 흘러나오는 이유가 이것입니다. 실제로는 매번 1등만 고르지 않고 가끔 2·3등도 골라서, 같은 질문에도 답이 조금씩 달라집니다.</div>` },
-  { ch: 10, head: '그럼 *점수*는 어떻게 매길까요? 가장 쉬운 것부터.', sub: '후보가 10만 개면 복잡하니, 후보가 딱 두 개인 경우부터 봅시다. 1편의 지도 위 단어들은 가족일까요, 사물일까요?',
-    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }),
-    hud: () => `<div class="hk">가장 쉬운 고르기 · 후보 2개</div><div><b style="color:var(--fam)">가족</b> 아니면 <b style="color:var(--obj)">사물</b></div>` },
+  // 추론: 큰 그림 먼저
+  { ch: 10, head: '1편의 *지도*를 다시 펼칩니다.', sub: '말은 좌표(숫자)가 됐고, 뜻이 비슷한 말끼리 가까이 모였습니다. ‘아기’도 엄마·아빠·가족 곁에 있었죠.', coords: true,
+    scene: () => ({ axes: 1, pts: { ...pts(WORDS, 'tgt'), baby: { at: EXTRA.baby.tgt } } }) },
+  { ch: 10, head: '그럼 AI가 *답*을 낼 땐, 이 지도 위에서 무슨 일이 일어날까요?', sub: '예를 들어 “아기는 가족일까, 사물일까?”라고 물으면요. 이렇게 답을 내는 과정을 ‘추론’이라고 부릅니다.', q: () => 'qb',
+    scene: () => ({ axes: 1, pts: { ...pts(WORDS, 'tgt', fade(WORDS)), baby: { at: EXTRA.baby.tgt, hl: 1 } } }) },
+  { ch: 10, head: '‘아기’의 점이 계산을 거쳐 *옮겨집니다*.', sub: '버튼을 눌러 보세요. 점 하나만이 아니라 지도 전체(회색 격자)가 함께 늘어나고 기울어집니다. 이 계산의 속은 곧 하나씩 열어 봅니다.', q: () => 'qb',
+    enter() { mtT = 0; }, gate: () => mtT === 1,
+    scene: () => moveScene(['baby'], WORDS), draw: () => moveGrid(false), hud: () => moveHud(),
+    act: () => mtT ? `<button class="btn" data-move="0">↺ 원래 자리로</button>` : `<button class="cta pulse" data-move="1">계산하기 ▶</button>` },
+  { ch: 10, head: '도착한 자리에서 가장 *가까운* 방향이 답입니다.', sub: '출력 쪽에는 ‘가족’과 ‘사물’의 자리가 정해져 있습니다. 옮겨진 ‘아기’는 가족 쪽을 향합니다. 1편에서 배운 방향 비교(코사인 유사도) 그대로입니다. 좌표를 옮기고, 가장 가까운 답을 고른다. 이게 추론입니다.', q: () => 'qb',
+    enter() { mtT = 1; },
+    scene: () => ({ axes: 1, sc: { mt: 1 }, pts: { baby: { at: layer(EXTRA.baby.tgt), hl: 1 }, ansF: { at: ENT.ansF.tgt }, ansO: { at: ENT.ansO.tgt } }, rays: { baby: 1, ansF: 1, ansO: 1 }, arc: ['baby', 'ansF'] }),
+    draw: () => moveGrid(false), hud: () => ansHud() },
 
-  // 뉴런
-  { ch: 11, head: '이 지도에선 *선* 하나면 고를 수 있습니다.', sub: '선 위쪽에 있으면 가족, 아래쪽이면 사물. 처음 보는 단어도 어느 쪽에 떨어지는지만 보면 답이 나옵니다.',
-    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => wordBoundary() },
-  { ch: 11, head: '그 선은 숫자 *두* 개로 정해집니다.', sub: 'a는 기울기, b는 높이. 두 숫자를 움직여 가족과 사물을 가르는 선을 직접 찾아보세요. 빨간 원은 잘못 갈린 단어입니다.',
-    enter() { nA = dA = -0.9; nB = dB = 0.35; }, gate: () => neuronWrong().length === 0,
-    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(true), hud: () => neuronHud('선 하나'),
+  // 뉴런: 선 → 높이 = 숫자 하나 → 숫자 두 개 = 새 좌표
+  { ch: 11, head: '먼저 지도에 *선* 하나를 긋습니다.', sub: '수학 시간에 본 y = ax + b. a는 기울기, b는 높이입니다. 이 선은 가족과 사물 사이를 지나갑니다.',
+    enter() { nA = 0.25; nB = 0; },
+    scene: () => babyMap(), draw: () => nLine(LA, 'var(--doc)', 'y = 0.25x'),
+    hud: () => `<div class="hk">선 하나</div><div class="mono">y = <b>0.25</b>·x + <b>0</b></div>` },
+  { ch: 11, head: '점이 선보다 얼마나 *위에* 있는지 잽니다.', sub: '‘아기’의 높이에서, 같은 자리 선의 높이를 뺍니다. 그 차이가 숫자 하나가 됩니다. 곱하기 한 번, 더하기 한 번, 빼기 한 번. 이 계산 하나가 뉴런 하나입니다. 슬라이더로 선을 움직이며 숫자가 어떻게 바뀌는지 보세요.',
+    enter() { nA = 0.25; nB = 0; },
+    scene: () => babyMap(), draw: () => { const L = { a: nA, b: nB, up: 1 }; return nLine(L, 'var(--doc)', '뉴런 ①') + nMeasure(L, 'var(--doc)', 0); },
+    hud: () => oneHud(),
     act: () => `<div class="sliders">
       <label>a 기울기<input type="range" min="-1.5" max="1.5" step="0.05" value="${nA}" data-sa><span class="mono" id="va">${nA.toFixed(2)}</span></label>
-      <label>b 높이<input type="range" min="-1" max="1" step="0.05" value="${nB}" data-sb><span class="mono" id="vb">${nB.toFixed(2)}</span></label></div>
-      <span class="cnt" id="wcnt">${wrongMsg()}</span>` },
-  { ch: 11, head: '수학 시간에 본 *ax+b*, 이게 뉴런 하나입니다.', sub: '입력에 a를 곱하고 b를 더해서, 선의 위인지 아래인지 답합니다. 곱하기 한 번, 더하기 한 번. AI의 가장 작은 부품인 뉴런이 하는 일은 이게 전부입니다. 이름은 뇌의 신경세포(뉴런)에서 따왔습니다.',
-    enter() { if (neuronWrong().length) { nA = dA = 0.25; nB = dB = 0; } },
-    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(false),
-    hud: () => neuronHud('뉴런 하나') + `<div class="nflow"><span>입력</span><span>× <b>a</b></span><span>+ <b>b</b></span><span>→ 위/아래 → 답</span></div>` },
+      <label>b 높이<input type="range" min="-1" max="1" step="0.05" value="${nB}" data-sb><span class="mono" id="vb">${nB.toFixed(2)}</span></label></div>` },
+  { ch: 11, head: '선을 *하나* 더 긋습니다.', sub: '두 번째 선(뉴런 ②)은 기울기가 다르고, 이번엔 선보다 얼마나 아래에 있는지를 잽니다. 이제 ‘아기’ 하나에서 숫자가 두 개 나옵니다.',
+    scene: () => babyMap(), draw: () => nLine(LA, 'var(--doc)', '뉴런 ①') + nLine(LB, 'var(--query)', '뉴런 ②') + nMeasure(LA, 'var(--doc)', 0) + nMeasure(LB, 'var(--query)', -18),
+    hud: () => twoHud() },
+  { ch: 11, head: '숫자 두 개는 곧 새 *좌표*입니다.', sub: '뉴런 ①의 답을 가로, 뉴런 ②의 답을 세로로 삼으면 (0.62, −0.38). ‘아기’는 새 지도 위의 한 점이 됩니다. 점이 옮겨진 것입니다.',
+    enter() { mtT = 0; autoMove(); },
+    scene: () => moveScene(['baby']), draw: () => moveGrid(true), hud: () => moveHud() },
+  { ch: 11, head: '모든 단어를 *한꺼번에* 옮기면, 새 지도가 됩니다.', sub: '단어마다 똑같은 계산(뉴런 ①, ②)을 합니다. 가족은 오른쪽 아래로, 사물은 왼쪽 위로 모여 원래 지도보다 더 멀리 갈라졌습니다. 지도 하나를 새 지도로 바꾸는 것, 이게 ‘층’ 하나가 하는 일입니다.',
+    enter() { mtT = 0; autoMove(); },
+    scene: () => moveScene(WORDS), draw: () => moveGrid(true),
+    act: () => `<button class="btn" data-move="${mtT ? 0 : 1}">${mtT ? '↺ 원래 지도 보기' : '새 지도로 옮기기 ▶'}</button>` },
+  { ch: 11, head: 'ax+b를 *세로로* 쌓으면, 행렬입니다.', sub: '“선보다 얼마나 위”를 풀어 쓰면, x와 y에 숫자를 하나씩 곱해 더한 것입니다. 뉴런 하나 = 한 줄. 줄을 세로로 쌓은 숫자 표가 행렬이고, 이게 층 하나입니다. 좌표를 넣으면 새 좌표가 나옵니다.', map: false,
+    panel: () => matPanel2() },
 
-  // 학습
-  { ch: 12, head: '실제 AI에선 a, b를 사람이 정하지 않습니다. 처음엔 *아무렇게나*.', sub: '1편의 아기 머릿속처럼, 처음 숫자는 무작위입니다. 그래서 선이 엉뚱한 곳에 그어지고 틀린 단어(빨간 원)가 생깁니다.',
-    enter() { nA = dA = -0.6; nB = dB = -0.9; },
-    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(true), hud: () => neuronHud('뉴런 하나 · 학습 전') },
-  { ch: 12, head: '틀린 만큼 *조금씩* 고칩니다.', sub: '틀린 단어 쪽으로 a, b를 살짝 움직이고, 다시 확인하고, 또 고칩니다. 기계가 하는 이 일을 버튼으로 직접 해보세요.',
-    enter() { nA = dA = -0.6; nB = dB = -0.9; }, gate: () => neuronWrong().length === 0,
-    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(true), hud: () => neuronHud('뉴런 하나 · 학습 중'),
-    act: () => { const w = neuronWrong().length; return `<button class="cta ${w ? 'pulse' : ''}" data-learn ${w ? '' : 'disabled'}>${w ? '조금 고치기 ▶' : '✓ 다 맞혔습니다'}</button><span class="cnt">틀린 단어 ${w}개</span>
-      ${w ? '' : `<div class="explain">틀린 게 0개가 될 때까지 고치기를 반복하는 것, 이게 <b>학습</b>입니다. 이렇게 맞춰진 a, b를 <b>가중치</b>라고 부릅니다.</div>`}`; } },
-  { ch: 12, head: '다 배운 선에 처음 보는 단어를 *넣어* 봅니다.', sub: '숫자는 더 고치지 않습니다. 곱하고 더하는 계산만 해서 선의 어느 쪽인지 봅니다. 이렇게 배운 숫자로 답을 내는 것이 추론입니다. 학습은 한 번, 추론은 셀 수 없이 합니다.',
-    enter() { inK = 0; if (neuronWrong().length) { nA = dA = 0.06; nB = dB = 0; } },
-    scene: () => ({ axes: 1, pts: { ...pts(WORDS, 'tgt', Object.fromEntries(WORDS.map(id => [id, { op: 0.4 }]))), ...Object.fromEntries(INFER.slice(0, inK).map((id, i) => [id, { at: ENT[id].tgt, hl: i === inK - 1 ? 1 : 0 }])) } }),
-    draw: () => neuronLine(false), hud: () => inferHud(),
-    act: () => inK < INFER.length ? `<button class="cta pulse" data-infer>‘${ENT[INFER[inK]].label}’ 넣어보기 ▶</button>` : `<button class="btn" data-inferreset>↺ 다시</button>` },
-  { ch: 12, head: '이 이야기를 실제 *AI* 용어로 바꾸면', sub: '다음 장에서는 선 하나로 못 가르는 경우와, 후보가 둘이 아니라 10만 개인 경우로 넓혀 갑니다.', map: false,
-    panel: () => `<div class="terms">
-      <div class="th"><span>지금까지 한 일</span><span>AI 용어</span></div>
-      ${[['곱하고 더해 선의 어느 쪽인지 답함 (ax + b)', '뉴런', ''],
-        ['선을 정하는 숫자 a, b', '가중치 (파라미터)', '‘7B 모델’ = 이런 숫자가 70억 개'],
-        ['처음엔 숫자가 아무렇게나', '무작위 초기화', ''],
-        ['틀린 만큼 숫자를 조금씩 고침', '학습', '오차가 줄어드는 방향으로 수정'],
-        ['다 고친 숫자로 새 단어를 판단함', '추론', '숫자는 그대로, 계산만']].map(([a, b, c], i) =>
-        `<div class="tr" style="--k:${i}"><span>${a}</span><span class="arr">→</span><span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</span></div>`).join('')}</div>` },
-
-  // 층 (다음 배포에서 다시 짤 부분)
-  { ch: 13, nn: true, head: '하지만 실제 단어들은 이렇게 *뒤섞여* 있습니다.', sub: '가족(초록)이 양쪽에, 사물(보라)이 가운데. 뉴런 하나(직선 하나)로는 못 가릅니다. 그래서 뉴런 여러 개를 묶어 한 번에 계산합니다. 이 묶음이 ‘층’입니다. 버튼으로 층을 통과시켜 보세요.',
+  // 층: 768차원 → 접기 → 겹겹이 → f(x)
+  { ch: 12, head: '실제 단어는 768차원. 뉴런 하나도 *768*개를 곱해 더합니다.', sub: '2차원에선 x, y에 하나씩 곱했지만, 768칸 좌표에선 칸마다 숫자를 곱해 모두 더합니다. a₁x₁ + a₂x₂ + … + a₇₆₈x₇₆₈ + b. 줄이 길어질 뿐 하는 일은 같습니다. 이런 줄(뉴런)을 수천 개 쌓은 것이 실제 층 하나입니다.', map: false,
+    panel: () => dimPanel() },
+  { ch: 12, nn: true, head: '그런데 단어들이 이렇게 *뒤섞여* 있으면요?', sub: '가족(초록)이 양쪽에, 사물(보라)이 가운데. 늘리고 기울이는 계산(행렬)만으로는 아무리 해도 직선 하나로 안 갈립니다. 그래서 한 가지를 더 합니다. 버튼을 눌러 보세요.',
     enter() { nnStep = 0; }, gate: () => nnStep >= 3,
     scene: () => ({ axes: 1, pts: Object.fromEntries(NN.map((p, i) => ['n' + i, { at: nnPos(p, nnStep) }])), sc: { bound: nnStep >= 3 ? 1 : 0 } }),
     draw: () => nnBoundary(), hud: () => nnHud(),
     act: () => `<button class="cta ${nnStep < 3 ? 'pulse' : ''}" data-nn ${nnStep >= 3 ? 'disabled' : ''}>${['① 행렬 곱하기 ▶', '② 접기: 음수는 0으로 ▶', '③ 경계선 긋기 ▶', '✓ 이제 직선 하나로 갈립니다'][nnStep]}</button><span class="cnt">${nnStep} / 3</span>
-      ${nnStep >= 1 ? `<div class="explain">이렇게 공간 전체를 옮기는 계산이 <b>행렬 곱셈</b>입니다. 아래 상자의 2×2 행렬이 그 계산입니다.${nnStep >= 3 ? ' 신경망은 이런 공간 이동을 수십, 수백 겹 쌓아서 단어를 점점 쓸모 있는 공간으로 옮깁니다.' : ''}</div>` : ''}` },
-  { ch: 13, head: '신경망은 공간을 *여러* 번 바꿔가며 답을 가릅니다.', sub: '중간 공간의 숫자들엔 사람이 이름을 붙일 수 없습니다. 변수가 ‘사람 시야 바깥’으로 나간 것이죠. 그 속에 관계가 담깁니다.', map: false,
-    panel: () => netPanel() },
-  { ch: 13, head: 'GPT와 Claude의 차이는 *방식*이 아니라 숫자입니다.', sub: '곱하고 더하고 접는 계산 방식은 거의 같습니다. 무엇을 얼마나 배웠는지에 따라 가중치 값이 달라질 뿐. ‘7B 모델’이면 이런 숫자가 70억 개입니다.', map: false,
-    enter() { timers.push(setInterval(tickWeights, 140)); }, panel: () => weightPanel() },
+      ${nnStep >= 1 ? `<div class="explain">${['', '<b>① 행렬 곱하기</b>: 앞에서 한 것과 같은 계산입니다. 지도가 늘어나고 기울어졌지만, 아직 섞여 있습니다.', '<b>② 접기</b>: 음수가 된 숫자는 0으로 바꿉니다(ReLU). 지도가 축을 따라 접히면서 가족이 바깥으로 빠져나왔습니다.', '<b>③ 이제 직선 하나로 갈립니다.</b> 원래 지도로 되돌려 보면 이 직선은 꺾인 선입니다. 층을 많이 쌓을수록 꺾임이 많아져, 곡선 같은 경계도 만들 수 있습니다.'][nnStep]}</div>` : ''}` },
+  { ch: 12, head: '이런 층을 *수십* 겹 쌓습니다.', sub: '앞에서 보면 행렬 하나. 옆으로 돌아가 보면 층이 겹겹이 쌓여 있습니다. 좌표(빨간 점)는 층 하나를 지날 때마다 곱하고, 더하고, 접혀서 새 좌표가 됩니다. 앞 층이 내놓은 좌표가 다음 층의 입력입니다.', map: false,
+    panel: () => stackPanel() },
+  { ch: 12, head: '멀리서 보면, 전부 *f(x)* 하나입니다.', sub: '수학 시간의 f(x) = ax + b가 숫자 수십억 개짜리로 커진 것. 좌표를 넣으면 좌표가 나옵니다. 이 거대한 f(x)가 바로 ‘모델’입니다.', map: false,
+    panel: () => fxPanel() },
 
-  // GPU
-  { ch: 14, head: '이 모든 계산은 결국 *곱하고* 더하기.', sub: '앞에서 본 ‘공간 옮기기’ = 행렬 곱셈. 768차원 층 하나만 해도 곱셈이 약 59만 번(768 × 768)이고, 이런 층이 수십~수백 겹입니다.', map: false,
-    panel: () => matPanel() },
-  { ch: 14, head: 'CPU는 똑똑한 몇 명, GPU는 단순한 *수천* 명.', sub: '행렬 곱셈은 칸마다 따로 계산해도 되는 일이라, 일꾼이 많을수록 빨라집니다. 그래서 AI엔 GPU.', map: false,
+  // 다음 단어: 같은 계산으로 문장을 이어 쓴다
+  { ch: 13, head: '문장의 다음 *단어*도 똑같이 고릅니다.', sub: '“할머니가 시장에”라는 문장도 좌표가 되어 f(x)를 지납니다. 도착한 좌표(빨간 점)와 방향이 가장 가까운 단어가 다음 단어입니다. 다만 후보는 둘이 아니라 아는 단어 전부(약 10만 개). 빨간 점을 끌어 보세요.', q: () => 'qs',
+    drag: ['arr'],
+    scene: () => { const top = nextTop(); return { axes: 1, pts: { ...pts(NW, 'tgt', { [top]: { hl: 1 } }), arr: { at: at('arr', ENT.arr.tgt) } }, rays: { arr: 1, ...Object.fromEntries(NW.map(id => [id, id === top ? 1 : 0.25])) }, arc: ['arr', top] }; },
+    hud: () => nextRank() },
+  { ch: 13, head: '고른 단어를 붙이고, 다시 *f(x)*.', sub: '“할머니가 시장에 가서”가 다시 좌표가 되어 f(x)를 지나고, 또 가장 가까운 단어를 고릅니다. 이걸 반복하면 문장이 되고, 답이 됩니다. 버튼을 눌러 한 단어씩 골라 보세요.', map: false,
+    enter() { nxK = 0; }, gate: () => nxK >= NEXT.length, panel: () => nextPanel(nxK),
+    act: () => nxK < NEXT.length
+      ? `<button class="cta pulse" data-nx>다음 단어 고르기 ▶</button><span class="cnt">${nxK} / ${NEXT.length}</span>`
+      : `<button class="btn" data-nxreset>↺ 처음부터</button><div class="explain">ChatGPT의 답이 한 단어씩 흘러나오는 이유가 이것입니다. 단어 하나를 쓸 때마다 f(x)를 한 번 통과합니다. 실제로는 매번 1등만 고르지 않고 가끔 2·3등도 골라서, 같은 질문에도 답이 조금씩 달라집니다.</div>` },
+
+  // 학습 (짧게)
+  { ch: 14, head: '처음 숫자는 *아무렇게나*. 틀린 만큼 고칩니다.', sub: '선의 a, b는 사람이 정하지 않습니다. 1편의 아기 머릿속처럼 처음엔 무작위라 선이 엉뚱한 곳에 그어집니다(빨간 원 = 틀린 단어). 정답과 어긋난 만큼 숫자를 조금씩 고치고, 다시 확인하고, 또 고칩니다. 버튼으로 직접 해 보세요.',
+    enter() { nA = dA = -0.6; nB = dB = -0.9; }, gate: () => neuronWrong().length === 0,
+    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(true), hud: () => neuronHud('뉴런 하나 · 학습 중'),
+    act: () => { const w = neuronWrong().length; return `<button class="cta ${w ? 'pulse' : ''}" data-learn ${w ? '' : 'disabled'}>${w ? '조금 고치기 ▶' : '✓ 다 맞혔습니다'}</button><span class="cnt">틀린 단어 ${w}개</span>
+      ${w ? '' : `<div class="explain">틀린 게 없어질 때까지 고치는 것, 이게 <b>학습</b>입니다. 실제 모델은 인터넷의 글 수조 단어로 “다음 단어 맞히기”를 하면서 수십억 개의 숫자를 이렇게 고칩니다. 이렇게 맞춰진 숫자를 <b>가중치</b>라고 부릅니다.</div>`}`; } },
+  { ch: 14, head: '다 고친 숫자로 *계산만* 하는 것, 그게 추론입니다.', sub: 'GPT와 Claude는 계산 방식(곱하고, 더하고, 접기)이 거의 같습니다. 무엇을 얼마나 배웠느냐에 따라 숫자가 다를 뿐입니다. 지금까지 한 일을 AI 용어로 바꾸면 이렇습니다.', map: false,
+    panel: () => `<div class="terms">
+      <div class="th"><span>지금까지 한 일</span><span>AI 용어</span></div>
+      ${[['선보다 얼마나 위인지 재기 (ax + b)', '뉴런', '곱하고 더해 숫자 하나를 냄'],
+        ['뉴런을 세로로 쌓은 숫자 표', '층 (행렬)', '좌표를 새 좌표로 옮김'],
+        ['층을 겹겹이 쌓은 f(x)', '모델', ''],
+        ['f(x) 속 숫자 a, b', '가중치 (파라미터)', '‘7B 모델’ = 이런 숫자가 70억 개'],
+        ['틀린 만큼 숫자를 고침', '학습', '오래 걸리고, 미리 한 번 함'],
+        ['고친 숫자로 좌표를 옮겨 답을 고름', '추론', '숫자는 그대로, 계산만. 질문마다 함']].map(([a, b, c], i) =>
+        `<div class="tr" style="--k:${i}"><span>${a}</span><span class="arr">→</span><span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</span></div>`).join('')}</div>` },
+
+  // GPU (짧게)
+  { ch: 15, head: '좌표 하나 옮기는 데 곱셈이 *수억* 번.', sub: '768칸 좌표가 768줄짜리 행렬을 지나면 곱셈이 약 59만 번(768 × 768). 이런 층이 수십 겹이고, 단어 하나마다 반복합니다. 다행히 줄마다 따로 계산해도 되는 일이라 일꾼이 많을수록 빨라집니다. CPU는 똑똑한 몇 명, GPU는 단순한 수천 명.', map: false,
     enter() { timers.push(setTimeout(runRace, 700)); }, panel: () => cpuGpuPanel(),
     act: () => `<button class="cta" data-race>다시 계산 ▶</button>` },
-  { ch: 14, head: '모델은 GPU 메모리(*VRAM*)에 통째로 올라가야 빠릅니다.', sub: 'VRAM은 GPU 바로 앞 책상, RAM은 옆방 창고. 책상에 다 못 올리면 창고를 오가느라 크게 느려집니다. 조합을 바꿔보세요.', map: false,
+  { ch: 15, head: 'f(x)의 숫자는 GPU 메모리(*VRAM*)에 통째로 올립니다.', sub: '단어 하나를 쓸 때마다 수십억 개의 가중치를 다 꺼내 써야 하니, GPU 바로 앞 책상(VRAM)에 올려둬야 빠릅니다. RAM은 옆방 창고. 책상에 다 못 올리면 창고를 오가느라 크게 느려집니다. 조합을 바꿔 보세요.', map: false,
     panel: () => vramPanel(), act: () => vramAct() },
 
-  // 정리
   // 2편 마무리: 정의로 닫고
-  { ch: 15, solo: true, kicker: '2편 · 마무리', head: '다시 한 번. ' + DEF2, sub: '단어 하나를 고를 때마다 수십억 개의 숫자를 곱하고 더합니다. 그래서 수천 명의 일꾼(GPU)과 큰 책상(VRAM)이 필요합니다.', act: () => `<ol class="recap">
-      <li style="--k:0"><b>다음 단어</b> 아는 단어 전부에 점수를 매겨 하나를 고르고, 붙이고, 반복</li>
-      <li style="--k:1"><b>뉴런</b> ax + b. 곱하고 더해 선의 어느 쪽인지 답하는 가장 작은 부품</li>
-      <li style="--k:2"><b>학습</b> 무작위 숫자(가중치)를 틀린 만큼 고치는 일</li>
-      <li style="--k:3"><b>추론</b> 다 고친 숫자로 계산만 해서 답을 내는 일</li>
-      <li style="--k:4"><b>GPU</b> 곱셈을 한꺼번에 하는 수천 명의 일꾼</li>
-      <li style="--k:5"><b>VRAM</b> 모델의 숫자를 통째로 올려둘 GPU 앞 책상</li></ol>
+  { ch: 16, solo: true, kicker: '2편 · 마무리', head: '다시 한 번. ' + DEF2, sub: '질문은 좌표가 되고, 수십억 개의 숫자로 곱하고 더하고 접으며 옮겨지고, 도착한 자리에서 가장 가까운 단어가 답이 됩니다.', act: () => `<ol class="recap">
+      <li style="--k:0"><b>좌표</b> 말은 공간 속 위치(숫자). 1편의 이야기</li>
+      <li style="--k:1"><b>뉴런</b> ax + b. 점이 선보다 얼마나 위인지 = 새 좌표의 한 칸</li>
+      <li style="--k:2"><b>층</b> 뉴런을 쌓은 행렬과 접기. 지도를 새 지도로 옮긴다</li>
+      <li style="--k:3"><b>모델</b> 층을 수십 겹 쌓은 거대한 f(x)</li>
+      <li style="--k:4"><b>추론</b> 좌표를 f(x)로 옮겨, 도착점과 가장 가까운 단어를 고르기</li>
+      <li style="--k:5"><b>학습</b> f(x)의 숫자(가중치)를 틀린 만큼 고치는 일</li>
+      <li style="--k:6"><b>GPU</b> 곱셈을 한꺼번에 하는 일꾼들. 숫자는 VRAM 책상에</li></ol>
       <button class="btn" data-jump="0" style="margin:18px 8px 0 auto">목차</button>
       <button class="cta" data-restart style="margin:18px auto 0">처음부터 다시</button>
       <p class="credit">문병로 교수 강연 「AI 기술의 새 사조」의 아이디어를 참고해 새로 그렸습니다. 모든 숫자와 문서는 설명용 예시입니다.</p>` },
@@ -853,7 +907,7 @@ function quizMsg() {
     : '🤔 조금 멀어요. ‘아기’는 엄마·아빠·가족과 늘 같이 쓰이니까 그쪽에 놓입니다.';
   return `<div class="qmsg"><div>${m}</div><div class="hk">내 답과 정답의 유사도 <b class="mono">${f2(c)}</b></div></div>`;
 }
-function updateQbar() { const q = beat.q ? beat.q() : null, el = $('#qbar'); if (q) el.innerHTML = `<span class="qk">🙋 질문</span> “${QTEXT[q]}”`; el.classList.toggle('show', !!q); }
+function updateQbar() { const q = beat.q ? beat.q() : null, el = $('#qbar'); if (q) el.innerHTML = `<span class="qk">${q === 'qs' ? '✍️ 문장' : '🙋 질문'}</span> “${QTEXT[q]}”`; el.classList.toggle('show', !!q); }
 function refreshAct() { $('#act').innerHTML = beat.act ? beat.act() : ''; }
 
 /* ---------- 규칙 vs 관계: ‘소’ ---------- */
@@ -902,22 +956,100 @@ function neuronLine(marks) {
 function neuronHud(title) {
   return `<div class="hk">${title}</div><div class="mono">y = <b>${nA.toFixed(2)}</b>·x ${nB < 0 ? '−' : '+'} <b>${Math.abs(nB).toFixed(2)}</b></div><div>선보다 위 → 가족 · 아래 → 사물</div>`;
 }
-function wordBoundary() {
-  const a = 14 * Math.PI / 180, r = 1.12;
-  const [x1, y1] = P(-r * Math.cos(a), -r * Math.sin(a)), [x2, y2] = P(r * Math.cos(a), r * Math.sin(a));
-  const [ux, uy] = P(-0.78, 0.12), [dx, dy] = P(-0.78, -0.5);
-  return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="8 6"/>
-    <text class="lab halo" x="${ux}" y="${uy}" style="fill:var(--fam)">↑ 가족 쪽</text><text class="lab halo" x="${dx}" y="${dy}" style="fill:var(--obj)">↓ 사물 쪽</text></g>`;
-}
 const wrongMsg = () => { const w = neuronWrong().length; return w ? `틀린 단어 ${w}개` : '✓ 다 맞혔습니다!'; };
-const INFER = ['baby', 'robot'];
-function inferHud() {
-  if (!inK) return `<div class="hk">다 배운 뉴런 · 숫자 고정</div><div class="mono">y = <b>${nA.toFixed(2)}</b>·x ${nB < 0 ? '−' : '+'} <b>${Math.abs(nB).toFixed(2)}</b></div><div>새 단어를 넣으면 계산만 합니다</div>`;
-  const id = INFER[inK - 1], [x, y] = ENT[id].tgt, line = nA * x + nB, up = y > line;
-  return `<div class="hk">추론 · ‘${ENT[id].label}’</div><div class="mono">선의 높이 = ${f2(nA)}×${f2(x)} ${nB < 0 ? '−' : '+'} ${Math.abs(nB).toFixed(2)} = ${f2(line)}</div>
-    <div class="mono">단어의 높이 = ${f2(y)} → 선 ${up ? '위' : '아래'}</div><div>답: <b style="color:var(--${up ? 'fam' : 'obj'})">${up ? '가족' : '사물'}</b></div>`;
+/* ---------- 2편: 좌표 옮기기 (2차원 예제, 숫자는 설명용) ---------- */
+const LA = { a: 0.25, b: 0, up: 1 }, LB = { a: -0.5, b: 0.45, up: -1 };   // 뉴런 ①: 선보다 위, 뉴런 ②: 선보다 아래
+const hOf = (L, [x, y]) => L.up * (y - (L.a * x + L.b));
+const layer = p => [hOf(LA, p), hOf(LB, p)];
+const morph = (p, t) => lerp2(p, layer(p), t);
+const inPos = id => id === 'baby' ? EXTRA.baby.tgt : ENT[id].tgt;
+const fade = ids => Object.fromEntries(ids.map(id => [id, { op: 0.35 }]));
+const babyMap = () => ({ axes: 1, pts: { ...pts(WORDS, 'tgt', fade(WORDS)), baby: { at: EXTRA.baby.tgt, hl: 1 } } });
+const autoMove = () => timers.push(setTimeout(() => { mtT = 1; applyScene(); refreshAct(); }, 900));
+function moveScene(main, faded = []) {
+  return { axes: 1, sc: { mt: mtT }, pts: {
+    ...Object.fromEntries(faded.map(id => [id, { at: morph(inPos(id), mtT), op: 0.3 }])),
+    ...Object.fromEntries(main.map(id => [id, { at: morph(inPos(id), mtT), hl: main.length === 1 ? 1 : 0 }])) } };
 }
-/* 2편: 다음 단어 고르기 (점수는 설명용 예시) */
+function moveGrid(names) {   // 원래 지도의 격자가 같은 계산으로 옮겨지는 모습
+  const t = cs.mt || 0; let s = '';
+  const seg = (a, b, w) => { const [x1, y1] = P(...morph(a, t)), [x2, y2] = P(...morph(b, t)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="${w}" opacity="${w > 1 ? 0.55 : 0.28}"/>`; };
+  for (let k = -4; k <= 4; k++) { const v = k / 4, w = k === 0 ? 1.6 : 1; s += seg([v, -1], [v, 1], w) + seg([-1, v], [1, v], w); }
+  s = `<clipPath id="gclip"><circle cx="${C}" cy="${C}" r="${R * 1.18}"/></clipPath><g clip-path="url(#gclip)">${s}</g>`;
+  if (names && t > 0.05) s += `<g opacity="${t.toFixed(3)}"><text class="axl halo" x="${C + R * 1.15}" y="${C + 24}" text-anchor="end" style="font-family:var(--sans)">가로 = 뉴런 ①의 답</text>
+    <text class="axl halo" x="${C + 10}" y="${C - R * 1.15 + 12}" style="font-family:var(--sans)">세로 = 뉴런 ②의 답</text></g>`;
+  return s;
+}
+const moveHud = () => `<div class="hk">‘아기’의 좌표</div><div class="mono">처음 (0.28, 0.69)</div><div class="mono">지금 (${f2(cs['baby.x'] ?? 0.28)}, ${f2(cs['baby.y'] ?? 0.69)})</div>`;
+function ansHud() {
+  const b = layer(EXTRA.baby.tgt), cf = cosSim(b, ENT.ansF.tgt), co = cosSim(b, ENT.ansO.tgt);
+  return `<div class="hk">도착한 ‘아기’ (${f2(b[0])}, ${f2(b[1])})와의 방향 비교</div>
+    <div class="rr topw"><b style="color:var(--fam)">가족</b><span class="rb"><i style="width:${Math.max(0, cf) * 100}%"></i></span><span class="mono">${f2(cf)}</span></div>
+    <div class="rr"><b style="color:var(--obj)">사물</b><span class="rb"><i style="width:${Math.max(0, co) * 100}%"></i></span><span class="mono">${f2(co)}</span></div>
+    <div>답: <b style="color:var(--fam)">가족</b></div>`;
+}
+function nLine(L, col, label) {
+  const [x1, y1] = P(-1.25, -1.25 * L.a + L.b), [x2, y2] = P(1.25, 1.25 * L.a + L.b), [lx, ly] = P(-1.0, -1.0 * L.a + L.b);
+  return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <text class="lab halo" x="${lx}" y="${ly + (L.up > 0 ? -12 : 24)}" style="fill:${col};font-size:14px">${label} ${L.up > 0 ? '↑ 위를 잰다' : '↓ 아래를 잰다'}</text></g>`;
+}
+function nMeasure(L, col, dx) {   // ‘아기’에서 선까지 세로 거리 = 뉴런의 답
+  const [x, y] = EXTRA.baby.tgt, ly = L.a * x + L.b, [px, py] = P(x, y), [, qy] = P(x, ly), X = px + dx;
+  return `<g><line x1="${X}" y1="${py}" x2="${X}" y2="${qy}" stroke="${col}" stroke-width="3.5"/><line x1="${X - 6}" y1="${qy}" x2="${X + 6}" y2="${qy}" stroke="${col}" stroke-width="3"/>
+    <text class="lab halo" x="${dx < 0 ? X - 10 : X + 12}" y="${(py + qy) / 2 + 5}" text-anchor="${dx < 0 ? 'end' : 'start'}" style="fill:${col}">${f2(hOf(L, [x, y]))}</text></g>`;
+}
+function oneHud() {
+  const ly = nA * 0.28 + nB;
+  return `<div class="hk">뉴런 ① · ‘아기’ (x = 0.28, y = 0.69)</div>
+    <div class="mono">선의 높이 = ${f2(nA)}×0.28 ${nB < 0 ? '−' : '+'} ${Math.abs(nB).toFixed(2)} = ${f2(ly)}</div>
+    <div class="mono">점의 높이 = 0.69</div><div>선보다 위로 <b class="mono">${f2(0.69 - ly)}</b> → 숫자 하나</div>`;
+}
+function twoHud() {
+  const [x, y] = EXTRA.baby.tgt, [h1, h2] = layer([x, y]);
+  return `<div class="hk">‘아기’ (0.28, 0.69)에서 나온 숫자 두 개</div>
+    <div class="mono" style="color:var(--doc)">① 0.69 − (0.25×0.28 + 0) = <b>${f2(h1)}</b></div>
+    <div class="mono" style="color:var(--query)">② (−0.50×0.28 + 0.45) − 0.69 = <b>${f2(h2)}</b></div>
+    <div>→ <b class="mono">(${f2(h1)}, ${f2(h2)})</b></div>`;
+}
+function matPanel2() {
+  const [h1, h2] = layer(EXTRA.baby.tgt), col = (v, cls = '') => `<div class="mbr col ${cls}">${v.map((x, i) => `<span style="--k:${i}">${x}</span>`).join('')}</div>`;
+  return `<div class="m2"><div class="mm">
+    <div class="mcol"><div class="mbr"><div class="mr" style="--k:0"><span>−0.25</span><span>1</span></div><div class="mr" style="--k:1"><span>−0.5</span><span>−1</span></div></div><div class="mlab">a들 (가중치)</div></div>
+    <div class="op">×</div><div class="mcol">${col(['0.28', '0.69'])}<div class="mlab">‘아기’ 좌표</div></div>
+    <div class="op">+</div><div class="mcol">${col(['0', '0.45'], 'res')}<div class="mlab">b들</div></div>
+    <div class="op">=</div><div class="mcol">${col([f2(h1), f2(h2)], 'res')}<div class="mlab">새 좌표</div></div></div>
+    <div class="mf"><div style="--k:0"><span class="mlab">뉴런 ①</span>  −0.25×0.28 + 1×0.69 + 0 = <b>${f2(h1)}</b></div><div style="--k:1"><span class="mlab">뉴런 ②</span>  −0.5×0.28 + (−1)×0.69 + 0.45 = <b>${f2(h2)}</b></div></div>
+    <p class="note" style="animation-delay:.4s">한 줄 = 뉴런 하나. 줄이 둘이면 새 좌표도 두 칸. 다른 단어를 넣어도 같은 표로 계산합니다.</p></div>`;
+}
+const vW = (() => { const r = rng(31); return Array.from({ length: 768 }, () => clamp1(gauss(r))); })();
+function dimPanel() {
+  const h = vMom.reduce((s, v, i) => s + v * vW[i], 0) * 0.02 + 0.1;
+  return `<div class="dimw"><div class="v3"><div class="vwrap">${grid(vMom)}<div class="vcap"><b>엄마</b>의 좌표 · 768칸</div></div>
+    <div class="op">×</div><div class="vwrap">${grid(vW)}<div class="vcap">뉴런 하나의 <b>a</b> · 768개</div></div></div>
+    <div class="dsum">칸끼리 곱해 모두 더하고 + b → <b class="mono">${f2(h)}</b><br><span class="hk">숫자 하나 = 새 좌표의 한 칸</span></div></div>`;
+}
+function stackPanel() {
+  const r = rng(41), labs = ['층 1', '층 2', '층 3', '⋮', '층 31', '층 32'];
+  return `<div class="wrap2"><div class="cam"><div class="stk">${labs.map((l, k) => `<div class="ly" style="--k:${k}"><b>${l}</b>${Array.from({ length: 25 }, () => `<span>${f2((r() - 0.5) * 2)}</span>`).join('')}</div>`).join('')}<i class="tok"></i></div></div>
+    <p class="note" style="animation-delay:3.2s">입력 좌표 → 층 1 → 층 2 → … → 층 32 → 출력 좌표</p></div>`;
+}
+function fxPanel() {
+  return `<div class="wrap2"><div class="fx"><div class="cbox" style="--k:0"><div class="big mono" style="font-size:17px">(0.28, 0.69, …)</div><div class="cap">들어가는 좌표</div></div>
+    <span class="carr" style="--k:1">→</span>
+    <div class="fbox"><div class="mini">${'<i></i>'.repeat(6)}</div><div class="fname">f(x)</div><div class="fcap">층 수십 겹 · 숫자 수십억 개</div></div>
+    <span class="carr" style="--k:2">→</span>
+    <div class="cbox" style="--k:2"><div class="big mono" style="font-size:17px">(0.62, −0.38, …)</div><div class="cap">나오는 좌표 → 가장 가까운 답</div></div></div>
+    <p class="note" style="animation-delay:2.8s">f(x) = ax + b와 같은 생각. a, b가 수십억 개로 늘었을 뿐입니다.</p></div>`;
+}
+const NW = ['nGo', 'nWent', 'nApple', 'nSchool', 'nCar', 'nDog'];
+const nwSims = () => { const a = at('arr', ENT.arr.tgt); return NW.map(id => ({ id, c: cosSim(a, ENT[id].tgt) })).sort((x, y) => y.c - x.c); };
+const nextTop = () => nwSims()[0].id;
+function nextRank() {
+  return `<div class="rank"><div class="rh">도착 좌표와의 방향 비교 (유사도)</div>${nwSims().slice(0, 4).map((r, i) =>
+    `<div class="rr ${i === 0 ? 'topw' : ''}"><b>${ENT[r.id].label}</b><span class="rb"><i style="width:${Math.max(0, r.c) * 100}%"></i></span><span class="mono">${f2(r.c)}</span></div>`).join('')}
+    <div class="hk">실제로는 약 10만 개 단어 전부와 비교합니다</div></div>`;
+}
+/* 다음 단어 고르기 (점수는 설명용 예시) */
 const NEXT = [
   { c: [['가서', 38], ['가셨다', 31], ['갔다', 17]] },
   { c: [['사과를', 22], ['고기를', 19], ['장을', 15]] },
@@ -925,14 +1057,12 @@ const NEXT = [
   { c: [['오셨다', 52], ['왔다', 27], ['드셨다', 6]] },
   { c: [['.', 81], ['!', 9], [',', 4]] },
 ];
-function nextPanel(k, full) {
+function nextPanel(k) {
   const words = NEXT.slice(0, k).map(s => s.c[0][0]);
   const sent = '할머니가 시장에' + words.map((w, i) => `${/^[.!,]$/.test(w) ? '' : ' '}<span class="${i === k - 1 ? 'new' : ''}">${w}</span>`).join('') + (k < NEXT.length ? '<span class="blank"></span>' : '');
-  const c = k < NEXT.length ? (full ? [...NEXT[0].c, ['사과', 0.4], ['자동차', 0.1]] : NEXT[k].c) : [];
-  const mx = c.length ? c[0][1] : 1;
-  const rows = c.map(([w, p], i) => (full && i === 3 ? `<div class="cd dots" style="--k:3"><span>⋮</span></div>` : '') +
-    `<div class="cd ${i === 0 ? 'pick' : ''}" style="--k:${i + (full && i >= 3 ? 1 : 0)}"><b>${w}</b><span class="bar"><i style="--w:${Math.max(1.5, p / mx * 100).toFixed(1)}%"></i></span><span class="mono">${p < 1 ? p : p}%</span></div>`).join('');
-  return `<div class="nx"><div class="sent">${sent}</div>${c.length ? `<div class="cap">빈칸 후보와 점수(확률)</div><div class="cands">${rows}</div>` : `<div class="cap">✓ 단어 ${k}개를 하나씩 골라 문장을 완성했습니다.</div>`}${full ? '<div class="cap">⋮ 아는 단어 약 10만 개 모두에 점수가 붙습니다. 점수는 설명용 예시입니다.</div>' : ''}</div>`;
+  const c = k < NEXT.length ? NEXT[k].c : [], mx = c.length ? c[0][1] : 1;
+  const rows = c.map(([w, p], i) => `<div class="cd ${i === 0 ? 'pick' : ''}" style="--k:${i}"><b>${w}</b><span class="bar"><i style="--w:${Math.max(1.5, p / mx * 100).toFixed(1)}%"></i></span><span class="mono">${p}%</span></div>`).join('');
+  return `<div class="nx"><div class="sent">${sent}</div>${c.length ? `<div class="cap">f(x)를 지나 도착한 좌표와 가까운 후보 · 가까울수록 높은 점수</div><div class="cands">${rows}</div>` : `<div class="cap">✓ f(x)를 ${k}번 통과해 단어 ${k}개를 골랐습니다.</div>`}</div>`;
 }
 function nnBoundary() {
   const op = cs.bound || 0; if (op < 0.01) return '';
@@ -947,44 +1077,6 @@ function nnHud() {
     `<div class="hk">② 접기 (ReLU)</div><div>음수는 0으로. 왼쪽 가족은 위로, 오른쪽 가족은 오른쪽으로 접혀 나갔습니다</div>`,
     `<div class="hk">③ 새 공간</div><div><b>이제 직선 하나로 가족과 사물이 갈립니다 ✓</b> 이렇게 ‘가를 수 있는 공간’을 만드는 게 층이 하는 일</div>`,
   ][nnStep];
-}
-function netPanel() {
-  const cols = [[60, 6], [230, 8], [400, 8], [560, 1]], col = ['var(--doc)', 'var(--query)', 'var(--obj)', 'var(--ink)'];
-  const ny = (n, j) => n === 1 ? 165 : 40 + j * (250 / (n - 1));
-  let e = '', f = '', nodes = ''; const r = rng(3);
-  for (let c = 0; c < 3; c++) {
-    const [xa, na] = cols[c], [xb, nb] = cols[c + 1];
-    for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) {
-      const l = `x1="${xa}" y1="${ny(na, i)}" x2="${xb}" y2="${ny(nb, j)}"`;
-      e += `<line ${l} class="edge"/>`;
-      if (r() < 0.22) f += `<line ${l} class="eflow" style="--k:${c};stroke:${col[c + 1]};animation-delay:${(c * 0.6 + r() * 0.4).toFixed(2)}s"/>`;
-    }
-  }
-  cols.forEach(([x, n], c) => { for (let j = 0; j < n; j++) nodes += `<circle cx="${x}" cy="${ny(n, j)}" r="9" fill="${col[c]}" class="node" style="--k:${c}"/>`; });
-  return `<svg viewBox="0 0 640 380" class="diag">${e}${f}${nodes}
-    <text x="590" y="171" class="dt b">답</text>
-    <path d="M220 18 Q315 2 410 18" fill="none" stroke="var(--bad)" stroke-width="2"/><text x="315" y="12" text-anchor="middle" class="dt red s">사람 시야 바깥</text>
-    ${[[60, '시작 공간'], [145, '공간 변환'], [230, '다른 공간'], [315, '공간 변환'], [400, '다른 공간'], [480, '공간 변환']].map(([x, t], i) => `<text x="${x}" y="${i % 2 ? 360 : 330}" text-anchor="middle" class="dt ${i % 2 ? 'm' : 's'}">${t}</text>`).join('')}</svg>
-    <p class="note" style="animation-delay:.6s">입력은 말·사진을 바꾼 숫자들. 층을 지날 때마다 ‘관계가 반영된’ 새 좌표가 됩니다.</p>`;
-}
-function weightPanel() {
-  const r = rng(9);
-  return `<div class="vwrap"><div class="wgrid">${Array.from({ length: 96 }, () => `<span>${f2((r() - 0.5) * 2)}</span>`).join('')}</div>
-    <div class="vcap">행렬 속 숫자 하나하나 = <b>가중치(파라미터)</b> · 지금 학습 중…</div>
-    <div class="pcount"><span><b>7B</b> 70억 개</span><span><b>70B</b> 700억 개</span><span><b>최신 대형 모델</b> 수천억 개 이상</span></div></div>`;
-}
-function tickWeights() {
-  const s = panel.querySelectorAll('.wgrid span'); if (!s.length) return;
-  for (let k = 0; k < 7; k++) { const el = s[Math.floor(Math.random() * s.length)]; el.textContent = f2((Math.random() - 0.5) * 2); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-}
-function matPanel() {
-  const M = [[1, 0, 2], [0, 1, -1], [2, 1, 0]], v = [0.5, 1, 0.25], res = M.map(r => r.reduce((s, m, j) => s + m * v[j], 0));
-  return `<div class="mm">
-    <div class="mbr">${M.map((r, i) => `<div class="mr" style="--k:${i}">${r.map(x => `<span>${f2(x).replace('.00', '')}</span>`).join('')}</div>`).join('')}</div>
-    <div class="op">×</div><div class="mbr col">${v.map(x => `<span>${x}</span>`).join('')}</div>
-    <div class="op">=</div><div class="mbr col res">${res.map((x, i) => `<span style="--k:${i}">${x}</span>`).join('')}</div></div>
-    <div class="mf">${M.map((r, i) => `<div style="--k:${i}">${r.map((m, j) => `${f2(m).replace('.00', '')}×${v[j]}`).join(' + ')} = <b>${res[i]}</b></div>`).join('')}</div>
-    <p class="note" style="animation-delay:.3s">한 줄 = 곱하기 3번 + 더하기. 실제 모델은 이런 줄이 수천, 층이 수십.</p>`;
 }
 function cpuGpuPanel() {
   const g = id => `<div class="race" id="${id}">${'<i></i>'.repeat(256)}</div>`;
@@ -1043,7 +1135,7 @@ function applyScene() {
   const s = beat.scene ? beat.scene() : {};
   for (const id in ENT) { ts[id + '.op'] = 0; ts['ray.' + id] = 0; ts[id + '.hl'] = 0; }
   for (const k in lineDefs) ts['line.' + k] = 0;
-  ts.axes = s.axes ? 1 : 0; ts.arc = 0; ts.axes3 = 0;
+  ts.axes = s.axes ? 1 : 0; ts.arc = 0; ts.axes3 = 0; ts.mt = 0;
   ts.map = beat.map === false ? 0 : 1;
   Object.assign(ts, s.sc || {});
   for (const [id, p] of Object.entries(s.pts || {})) {
@@ -1265,8 +1357,7 @@ $('#act').addEventListener('click', e => {
   if (t.hasAttribute('data-nn') && nnStep < 3) { nnStep++; applyScene(); refreshAct(); updateGate(); }
   if (t.hasAttribute('data-nx') && nxK < NEXT.length) { nxK++; panel.innerHTML = nextPanel(nxK); refreshAct(); updateGate(); }
   if (t.hasAttribute('data-nxreset')) { nxK = 0; panel.innerHTML = nextPanel(0); refreshAct(); updateGate(); }
-  if (t.hasAttribute('data-infer') && inK < INFER.length) { inK++; applyScene(); refreshAct(); }
-  if (t.hasAttribute('data-inferreset')) { inK = 0; applyScene(); refreshAct(); }
+  if (t.dataset.move !== undefined) { mtT = +t.dataset.move; applyScene(); refreshAct(); updateGate(); }
   if (t.dataset.k) { topK = +t.dataset.k; applyScene(); refreshAct(); }
   if (t.hasAttribute('data-race')) { timers.forEach(clearTimeout); timers = []; runRace(); }
   if (t.dataset.vm) { const [k, v] = t.dataset.vm.split(':'); vm[k] = +v; refreshAct(); panel.innerHTML = vramPanel(); }
@@ -1276,7 +1367,7 @@ $('#act').addEventListener('input', e => {
   const t = e.target; if (!t.matches('[data-sa],[data-sb]')) return;
   if (t.hasAttribute('data-sa')) { nA = +t.value; $('#va').textContent = nA.toFixed(2); }
   else { nB = +t.value; $('#vb').textContent = nB.toFixed(2); }
-  $('#wcnt').textContent = wrongMsg(); updateGate();
+  const w = $('#wcnt'); if (w) w.textContent = wrongMsg(); updateGate();
 });
 
 /* 지도 위 직접 조작: 점 끌기 · 3D 돌리기 · 눌러서 찍기 */
