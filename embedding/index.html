@@ -499,7 +499,7 @@ const W3 = ['mom', 'dad', 'fam', 'grandma', 'car', 'toy', 'obj', 'doll', 'ball',
 const ENT = {
   me: { label: '나', emoji: '🧍' }, lion: { label: '사자', emoji: '🦁' }, deer: { label: '사슴', emoji: '🦌' }, babyE: { label: '우리 = 아기', emoji: '👶' },
   ...W, ...D, ...EXTRA,
-  ...Object.fromEntries(NN.map((p, i) => ['n' + i, { label: '', g: p.g }])),
+  ...Object.fromEntries(NN.map((p, i) => ['n' + i, { label: ({ 0: '할머니', 6: '삼촌', 9: '인형', 13: '공' })[i] || '', g: p.g }])),
   sch: { label: '학교', g: 'fam', tgt: polar(140, 0.88) }, stu: { label: '공부', g: 'fam', tgt: polar(165, 0.82) },
   spo: { label: '스포츠', g: 'obj', tgt: polar(22, 0.88) }, soc: { label: '축구', g: 'obj', tgt: polar(-2, 0.82) },
   cmp: { label: '경쟁', g: 'query', tgt: polar(88, 0.5) },
@@ -511,7 +511,7 @@ const ENT = {
 
 /* ---------- 상태 ---------- */
 let learnT = 0, objT = 0, base = 'fam', hybrid = true;
-let over = {}, yaw = 0, pitch = 0.35, spin = true, ragQ = 'q1', guess = null, nnStep = 0, ctx = null, topK = 3;
+let over = {}, yaw = 0, pitch = 0.35, spin = true, ragQ = 'q1', guess = null, nnStep = 0, ctx = null, topK = 3, nA = 0.25, nB = 0, dA = 0.25, dB = 0;
 const vm = { p: 7, bits: 16, gpu: 24 };
 const at = (id, d) => over[id] || d;   // 사용자가 끌어다 놓은 위치가 있으면 그걸 씀
 const clampR = (p, m = 1.1) => { const r = Math.hypot(...p); return r > m ? [p[0] * m / r, p[1] * m / r] : p; };
@@ -733,23 +733,32 @@ const BEATS = [
   // 2편 시작: 정의로 열고
   { ch: 9, solo: true, kicker: '2편 · 그 숫자는 어떻게 계산될까', head: DEF2, sub: '1편의 ‘위치 감각’을 실제로 만들어내는 장치, 그리고 그 계산을 감당하는 GPU를 들여다봅니다.',
     act: () => `<button class="cta pulse" data-go>시작하기 →</button>` },
-  { ch: 10, head: '규칙 시스템에선 변수가 사람 *눈앞*에 있었습니다.', sub: '무엇을 입력하고 어떻게 계산할지 전부 보였습니다. 예: 점수표로 하는 대출 심사.', map: false,
-    panel: () => rulePanel() },
-  { ch: 10, head: '신경망은 공간을 *여러* 번 바꿔가며 답을 찾습니다.', sub: '중간 공간의 숫자들엔 사람이 이름을 붙일 수 없습니다. 변수가 ‘사람 시야 바깥’으로 나간 것이죠. 그 속에 관계가 담깁니다.', map: false,
-    panel: () => netPanel() },
-  { ch: 10, head: '한 층을 지날 때마다, 점들이 *옮겨집니다*.', sub: '초록과 보라를 직선 하나로 가를 수 있을까요? 지금은 안 됩니다. 버튼으로 층을 통과시켜 보세요.',
+  { ch: 10, head: '단어를 넣으면 가족인지 사물인지 *답하는* 기계를 만들어 봅시다.', sub: '이런 기계를 ‘분류기’라고 합니다. 스팸 메일 거르기, 사진 속 고양이 찾기도 모두 같은 일입니다. 1편의 지도로 시작합니다.',
+    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }) },
+  { ch: 10, head: '이 지도에선 쉽습니다. *직선* 하나면 됩니다.', sub: '선 위쪽은 가족, 아래쪽은 사물. 이렇게 경계선을 긋는 것이 분류입니다. 처음 보는 단어도 어느 쪽에 떨어지는지만 보면 답이 나옵니다.',
+    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => wordBoundary() },
+  { ch: 10, head: '이 직선이 바로 *뉴런* 하나입니다.', sub: '직선은 y = a·x + b. 숫자 두 개(a, b)로 그은 선보다 위에 있으면 가족, 아래면 사물이라고 답합니다. 입력에 숫자를 곱하고 더해 판단하는 가장 작은 계산 단위, 이게 뉴런입니다.',
+    enter() { nA = dA = 0.25; nB = dB = 0; }, scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(false), hud: () => neuronHud(false) },
+  { ch: 10, head: '하지만 처음 입력은 이렇게 *뒤섞여* 있습니다.', sub: '가족(초록)이 양쪽에, 사물(보라)이 가운데. 뉴런 하나(직선 하나)로는 못 가릅니다. 그래서 뉴런 여러 개를 묶어 한 번에 계산합니다. 이 묶음이 ‘층’입니다. 버튼으로 층을 통과시켜 보세요.',
     enter() { nnStep = 0; }, gate: () => nnStep >= 3,
     scene: () => ({ axes: 1, pts: Object.fromEntries(NN.map((p, i) => ['n' + i, { at: nnPos(p, nnStep) }])), sc: { bound: nnStep >= 3 ? 1 : 0 } }),
     draw: () => nnBoundary(), hud: () => nnHud(),
     act: () => `<button class="cta ${nnStep < 3 ? 'pulse' : ''}" data-nn ${nnStep >= 3 ? 'disabled' : ''}>${['① 행렬 곱하기 ▶', '② 접기: 음수는 0으로 ▶', '③ 경계선 긋기 ▶', '✓ 이제 직선 하나로 갈립니다'][nnStep]}</button><span class="cnt">${nnStep} / 3</span>
       ${nnStep >= 1 ? `<div class="explain">이렇게 공간 전체를 옮기는 계산이 <b>행렬 곱셈</b>입니다. 아래 상자의 2×2 행렬이 그 계산입니다.${nnStep >= 3 ? ' 신경망은 이런 공간 이동을 수십, 수백 겹 쌓아서 단어를 점점 쓸모 있는 공간으로 옮깁니다. 행렬 곱셈을 빠르게 하는 장치가 <b>GPU</b>이고, AI에 GPU가 필요한 이유가 이것입니다.' : ''}</div>` : ''}` },
-  { ch: 10, head: '학습 = 이 행렬 속 숫자(*가중치*)를 고치는 일.', sub: '답이 틀릴 때마다 숫자를 조금씩 고칩니다. 아기가 칭찬으로 배우던 바로 그 과정. ‘7B 모델’이면 이런 숫자가 70억 개입니다.', map: false,
-    enter() { timers.push(setInterval(tickWeights, 140)); }, panel: () => weightPanel() },
+  { ch: 10, head: '신경망은 공간을 *여러* 번 바꿔가며 가족과 사물을 가릅니다.', sub: '중간 공간의 숫자들엔 사람이 이름을 붙일 수 없습니다. 변수가 ‘사람 시야 바깥’으로 나간 것이죠. 그 속에 관계가 담깁니다.', map: false,
+    panel: () => netPanel() },
+  { ch: 10, head: '이런 층을 *수십* 개 쌓은 것이 LLM입니다.', sub: '말이 층을 하나 지날 때마다 문맥이 섞인, 더 쓸모 있는 좌표가 됩니다. 마지막 좌표로 다음 말을 고릅니다.', map: false,
+    panel: () => stackPanel() },
   { ch: 10, head: '같은 말도 *문맥*에 따라 자리가 달라집니다.', sub: '주변 말과의 관계를 계산해 위치를 고치는 것. 이게 트랜스포머의 ‘어텐션’, 강연 표현으로는 “관계를 만드는 시스템”입니다. 문장을 골라보세요.',
     enter() { ctx = null; }, scene: () => attScene(),
     act: () => `<div class="chips">${Object.entries(CTX).map(([k, c]) => `<button class="chip qc ${ctx === k ? 'on' : ''}" data-ctx="${k}">“${c.text}”</button>`).join('')}</div>` },
-  { ch: 10, head: '이런 층을 *수십* 개 쌓은 것이 LLM입니다.', sub: '말이 층을 하나 지날 때마다 문맥이 섞인, 더 쓸모 있는 좌표가 됩니다. 마지막 좌표로 다음 말을 고릅니다.', map: false,
-    panel: () => stackPanel() },
+  { ch: 10, head: '처음엔 a, b가 *무작위*입니다. 틀린 만큼 고칩니다.', sub: '모든 뉴런의 숫자는 처음에 아무렇게나 정해집니다. 틀린 점(빨간 원) 쪽으로 a, b를 조금씩 움직여 보세요. 틀림이 0이 될 때까지 반복하는 것, 이게 학습입니다.',
+    enter() { nA = dA = -0.6; nB = dB = -0.9; }, gate: () => neuronWrong().length === 0,
+    scene: () => ({ axes: 1, pts: pts(WORDS, 'tgt') }), draw: () => neuronLine(true), hud: () => neuronHud(true),
+    act: () => { const w = neuronWrong().length; return `<button class="cta ${w ? 'pulse' : ''}" data-learn ${w ? '' : 'disabled'}>${w ? '조금 고치기 ▶' : '✓ 다 맞혔습니다'}</button><span class="cnt">틀린 점 ${w}개</span>
+      ${w ? '' : `<div class="explain">이 a, b 같은 숫자를 <b>가중치</b>라고 부릅니다. 실제 모델은 뉴런 수십억 개의 가중치를 이렇게 조금씩, 수없이 고칩니다.</div>`}`; } },
+  { ch: 10, head: 'GPT와 Claude의 차이는 *방식*이 아니라 숫자입니다.', sub: '곱하고 더하고 접는 계산 방식은 거의 같습니다. 무엇을 얼마나 배웠는지에 따라 가중치 값이 달라질 뿐. ‘7B 모델’이면 이런 숫자가 70억 개입니다.', map: false,
+    enter() { timers.push(setInterval(tickWeights, 140)); }, panel: () => weightPanel() },
 
   // GPU
   { ch: 11, head: '이 모든 계산은 결국 *곱하고* 더하기.', sub: '앞에서 본 ‘공간 옮기기’ = 행렬 곱셈. 768차원 층 하나만 해도 곱셈이 약 59만 번(768 × 768)이고, 이런 층이 수십~수백 겹입니다.', map: false,
@@ -822,6 +831,29 @@ function babble(t) {
 
 /* ---------- 신경망 장면 ---------- */
 const nnPos = (p, s) => s === 0 ? [p.x, p.y] : s === 1 ? [p.x, -p.x + 0.15 * p.y] : [Math.max(0, p.x), Math.max(0, -p.x + 0.15 * p.y)];
+function neuronWrong() {
+  return WORDS.filter(id => { const [x, y] = W[id].tgt, t = W[id].g === 'fam' ? 1 : -1; return t * (y - nA * x - nB) <= 0; });
+}
+function neuronStep() { // 퍼셉트론 규칙: 틀렸거나 아슬아슬한 점 쪽으로 a, b를 조금 옮긴다
+  const near = WORDS.filter(id => { const [x, y] = W[id].tgt, t = W[id].g === 'fam' ? 1 : -1; return t * (y - nA * x - nB) <= 0.1; });
+  for (const id of near) { const [x] = W[id].tgt, t = W[id].g === 'fam' ? 1 : -1; nA -= 0.15 * t * x; nB -= 0.15 * t; }
+}
+function neuronLine(marks) {
+  dA += (nA - dA) * 0.15; dB += (nB - dB) * 0.15;
+  const [x1, y1] = P(-1.2, -1.2 * dA + dB), [x2, y2] = P(1.2, 1.2 * dA + dB);
+  const wrong = marks ? neuronWrong().map(id => { const [cx, cy] = P(...W[id].tgt); return `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="var(--bad)" stroke-width="2.5"/>`; }).join('') : '';
+  return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="8 6"/>${wrong}</g>`;
+}
+function neuronHud(learning) {
+  return `<div class="hk">${learning ? '뉴런 하나 · 학습 중' : '뉴런 하나'}</div><div class="mono">y = <b>${nA.toFixed(2)}</b>·x ${nB < 0 ? '−' : '+'} <b>${Math.abs(nB).toFixed(2)}</b></div><div>선보다 위 → 가족 · 아래 → 사물</div>`;
+}
+function wordBoundary() {
+  const a = 14 * Math.PI / 180, r = 1.12;
+  const [x1, y1] = P(-r * Math.cos(a), -r * Math.sin(a)), [x2, y2] = P(r * Math.cos(a), r * Math.sin(a));
+  const [ux, uy] = P(-0.78, 0.12), [dx, dy] = P(-0.78, -0.5);
+  return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <text class="lab halo" x="${ux}" y="${uy}" style="fill:var(--fam)">↑ 가족 쪽</text><text class="lab halo" x="${dx}" y="${dy}" style="fill:var(--obj)">↓ 사물 쪽</text></g>`;
+}
 function nnBoundary() {
   const op = cs.bound || 0; if (op < 0.01) return '';
   const [x1, y1] = P(-0.35, 0.79), [x2, y2] = P(0.79, -0.35), [lx, ly] = P(0.6, -0.2);
@@ -830,10 +862,10 @@ function nnBoundary() {
 }
 function nnHud() {
   return [
-    `<div class="hk">입력 공간</div><div>초록이 양쪽, 보라가 가운데 — <b>직선 하나로는 못 가름</b></div>`,
+    `<div class="hk">입력 공간</div><div>가족(초록)이 양쪽, 사물(보라)이 가운데 — <b>직선 하나로는 못 가름</b></div>`,
     `<div class="hk">① 새 좌표 = 행렬 × 좌표</div><div class="mono mat">[ 1    0   ]<br>[ −1  0.15 ]</div><div>공간을 늘리고 비틀어, 점들이 대각선으로 모였습니다</div>`,
-    `<div class="hk">② 접기 (ReLU)</div><div>음수는 0으로. 왼쪽 초록은 위로, 오른쪽 초록은 오른쪽으로 접혀 나갔습니다</div>`,
-    `<div class="hk">③ 새 공간</div><div><b>이제 직선 하나로 갈립니다 ✓</b> 이렇게 ‘가를 수 있는 공간’을 만드는 게 층이 하는 일</div>`,
+    `<div class="hk">② 접기 (ReLU)</div><div>음수는 0으로. 왼쪽 가족은 위로, 오른쪽 가족은 오른쪽으로 접혀 나갔습니다</div>`,
+    `<div class="hk">③ 새 공간</div><div><b>이제 직선 하나로 가족과 사물이 갈립니다 ✓</b> 이렇게 ‘가를 수 있는 공간’을 만드는 게 층이 하는 일</div>`,
   ][nnStep];
 }
 function attScene() {
@@ -1172,6 +1204,7 @@ $('#act').addEventListener('click', e => {
 });
 $('#act').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.hasAttribute('data-learn') && neuronWrong().length) { neuronStep(); refreshAct(); updateGate(); }
   if (t.hasAttribute('data-nn') && nnStep < 3) { nnStep++; applyScene(); refreshAct(); updateGate(); }
   if (t.dataset.ctx) { ctx = t.dataset.ctx; applyScene(); document.querySelectorAll('[data-ctx]').forEach(c => c.classList.toggle('on', c.dataset.ctx === ctx)); }
   if (t.dataset.k) { topK = +t.dataset.k; applyScene(); refreshAct(); }
